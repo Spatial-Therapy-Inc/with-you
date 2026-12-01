@@ -1,4 +1,4 @@
-// The screen of 此刻 and what drives it (the prototype: https://claude.ai/artifact/2oDiWpppmb61GUbKAuW5Fx).
+// The screen of 此刻 and what drives it.
 //   Home    a card per scene (the picture, its name, what it is for and how long), and TA's card last; a swipe left
 //           or right changes the card, turning along the edge changes the minutes, a tap starts (or opens TA's page)
 //   Run     the picture changes with the time, the line round the edge is what is left; a tap hides the words; the

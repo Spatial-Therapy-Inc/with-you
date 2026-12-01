@@ -1,6 +1,6 @@
 # 此刻（with-you）
 
-敷面膜、泡脚、喝杯茶、午睡，把这几分钟留给自己。Tikpal Voice 的扩展应用，用 Tikpal 开发包 1.13 做的，应用编号 272。原型：<https://claude.ai/artifact/2oDiWpppmb61GUbKAuW5Fx>（只给开发者自己看）。
+敷面膜、泡脚、喝杯茶、午睡，把这几分钟留给自己。Tikpal Voice 的扩展应用，用 Tikpal 开发包 1.13 做的，应用编号 272。
 
 ## 四个场景
 
