@@ -6,15 +6,17 @@ clips built into the firmware: main/voice_clips.c. Played when TA has not record
     python3 tools/make_voice.py --stub                        # no lines (main/voice_clips.c that plays nothing)
 
 The key is read from the environment only: never printed, never written anywhere. The WAVs come back 24 kHz; ffmpeg
-(with libopus) makes them mono 16 kHz Opus at 16 kbit/s, and the Ogg pages are taken apart into yaykit_speak's clip
+(with libopus) makes them mono 16 kHz Opus at 12 kbit/s, and the Ogg pages are taken apart into yaykit_speak's clip
 format (YK_CLIP_OPUS: each packet after its 2-byte little-endian length).
 """
 import json
+import re
+import wave
 import os
 import struct
 import subprocess
 import sys
-import urllib.request
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "assets", "voice", "script.json")
@@ -27,20 +29,41 @@ API = "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation
 MODEL = "qwen3-tts-flash"
 
 
+def curl(args, data=None):
+    """HTTPS through curl: python.org's Python on this Mac times out in the TLS handshake (curl does not)."""
+    r = subprocess.run(["curl", "-sS", "--fail-with-body", "--max-time", "90"] + args, input=data, capture_output=True)
+    if r.returncode != 0:
+        sys.exit(f"curl: {r.stderr.decode(errors='replace')[:200]} {r.stdout.decode(errors='replace')[:300]}")
+    return r.stdout
+
+
 def speak(text, voice, lang, key):
     body = json.dumps({"model": MODEL, "input": {"text": text, "voice": voice,
                                                  "language_type": "Chinese" if lang == "zh" else "English"}}).encode()
-    req = urllib.request.Request(API, body, {"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            got = json.load(r)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"Qwen TTS: HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
+    # The key goes to curl on its standard input (a header file), never on the command line.
+    head = f"Authorization: Bearer {key}\nContent-Type: application/json\n".encode()
+    r = subprocess.run(["curl", "-sS", "--fail-with-body", "--max-time", "90", "-X", "POST", API, "-H", "@-",
+                        "--data-binary", body.decode()], input=head, capture_output=True)
+    if r.returncode != 0:
+        sys.exit(f"Qwen TTS: {r.stdout.decode(errors='replace')[:300]}")
+    got = json.loads(r.stdout)
     url = ((got.get("output") or {}).get("audio") or {}).get("url")
     if not url:
         sys.exit(f"Qwen TTS: no audio in the answer: {json.dumps(got, ensure_ascii=False)[:300]}")
-    with urllib.request.urlopen(url, timeout=60) as r:
-        return r.read()
+    for _ in range(4):  # the file can be empty for a moment after the answer: wait and fetch again
+        wav = curl([url])
+        if wav[:4] == b"RIFF":
+            return wav
+        time.sleep(2)
+    return None
+
+
+def speak_retry(text, voice, lang, key):
+    for _ in range(3):
+        wav = speak(text, voice, lang, key)
+        if wav:
+            return wav
+    sys.exit(f"Qwen TTS: no WAV for {text[:20]}")
 
 
 def ogg_packets(data):
@@ -62,11 +85,58 @@ def ogg_packets(data):
     return packets[2:]
 
 
+# A guide's pace (the first voice was too quick, 2026-12-01): each phrase spoken on its own, its silence trimmed, a
+# tenth slower, then a pause after it by its punctuation.
+TEMPO = 0.9
+PAUSE = {"，": .6, ",": .6, "；": .8, ";": .8, "。": 1.0, ".": 1.0, "！": 1.0, "!": 1.0, "？": 1.0, "?": 1.0,
+         "……": 1.3, "...": 1.3}
+SPLIT = re.compile(r"(……|\.\.\.|[，。；！？,.;!?])")
+
+
+def phrases(text):
+    """[(phrase with its punctuation, pause after it in seconds)]."""
+    parts, out = SPLIT.split(text), []
+    for i in range(0, len(parts), 2):
+        words = parts[i].strip()
+        mark = parts[i + 1] if i + 1 < len(parts) else ""
+        if words:
+            out.append((words + mark, PAUSE.get(mark, .6)))
+        elif out and mark:
+            out[-1] = (out[-1][0] + mark, max(out[-1][1], PAUSE.get(mark, .6)))
+    return out
+
+
+def pcm_of(wav_path):
+    """The phrase as 16 kHz mono PCM, its silences trimmed, a tenth slower."""
+    trim = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
+    return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav_path, "-af",
+                           f"{trim},areverse,{trim},areverse,atempo={TEMPO}", "-ac", "1", "-ar", "16000",
+                           "-f", "s16le", "-"], check=True, capture_output=True).stdout
+
+
+def line_wav(name, lang, text, voice, key):
+    """The whole line, phrase by phrase with its pauses, as a WAV in build/voice/."""
+    pcm = b"\0\0" * int(.25 * 16000)
+    parts = phrases(text)
+    for i, (phrase, pause) in enumerate(parts):
+        wav = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}.wav")
+        if not os.path.exists(wav) or open(wav, "rb").read(4) != b"RIFF":
+            open(wav, "wb").write(speak_retry(phrase, voice, lang, key))
+        pcm += pcm_of(wav)
+        if i + 1 < len(parts):
+            pcm += b"\0\0" * int(pause * 16000)
+    pcm += b"\0\0" * int(.3 * 16000)
+    out = os.path.join(WORK, f"{name}-{lang}.wav")
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000), w.writeframes(pcm)
+    return out
+
+
 def clip_of(wav_path):
     opus_path = wav_path[:-4] + ".opus"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav_path, "-af",
-                    "afade=t=in:d=0.03,areverse,afade=t=in:d=0.08,areverse", "-ac", "1", "-ar", "16000",
-                    "-c:a", "libopus", "-b:a", "16k", "-application", "voip", "-frame_duration", "60", opus_path],
+                    "afade=t=in:d=0.02,areverse,afade=t=in:d=0.05,areverse", "-ac", "1", "-ar", "16000",
+                    "-c:a", "libopus", "-b:a", "12k", "-application", "voip", "-frame_duration", "60", opus_path],
                    check=True)
     out = b""
     for p in ogg_packets(open(opus_path, "rb").read()):
@@ -117,9 +187,7 @@ def main():
     for name, texts in script["lines"].items():
         scene, moment = name.split("-")
         for lang in LANGS:
-            wav = os.path.join(WORK, f"{name}-{lang}.wav")
-            if not os.path.exists(wav):
-                open(wav, "wb").write(speak(texts[lang], script["voice"], lang, key))
+            wav = line_wav(name, lang, texts[lang], script["voice"], key)
             data = clip_of(wav)
             clips[(scene, moment, lang)] = data
             total += len(data)

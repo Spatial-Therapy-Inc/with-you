@@ -560,10 +560,13 @@ static bool ta_says(wy_moment_t m) {
     if (line < 0) return false;
     if (rec_play(line)) {
         s_bubble_from = now_ms();
+        printf("WY_SAY ta line=%d\n", line);
         return true;
     }
     const yk_clip_t *clip = voice_clip(s_t.scene, at, s_en);
-    return clip && yk_speak_clip(clip) == ESP_OK;
+    const bool said = clip && yk_speak_clip(clip) == ESP_OK;
+    if (said) printf("WY_SAY guide scene=%s at=%d bytes=%u\n", wy_scene_key(s_t.scene), at, (unsigned)clip->bytes);
+    return said;
 }
 
 static void moment(wy_moment_t m) {

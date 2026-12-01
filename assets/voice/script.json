@@ -1,6 +1,6 @@
 {
-  "about": "此刻的默认引导语：TA 没录那一句时放这一句。千问语音合成（tools/make_voice.py），温柔的声音，慢一点。",
-  "voice": "Cherry",
+  "about": "此刻的默认引导语：TA 没录那一句时放这一句。千问语音合成（tools/make_voice.py），小婉（Seren）的声音，一段一段合成，段间停顿，放慢一成：像冥想引导老师。",
+  "voice": "Seren",
   "lines": {
     "mask-start":  {"zh": "闭上眼睛，慢慢吸一口气……让脸上的每一处，都松开。", "en": "Close your eyes, and breathe in slowly... let every part of your face soften."},
     "mask-middle": {"zh": "呼吸慢一点，再慢一点。这几分钟，只属于你。", "en": "Breathe a little slower, and slower still. These minutes are only yours."},
