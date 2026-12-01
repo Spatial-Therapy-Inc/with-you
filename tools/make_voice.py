@@ -85,11 +85,11 @@ def ogg_packets(data):
     return packets[2:]
 
 
-# A guide's pace (the first voice was too quick, 2026-12-01): each phrase spoken on its own, its silence trimmed, a
-# tenth slower, then a pause after it by its punctuation.
-TEMPO = 0.9
-PAUSE = {"，": .6, ",": .6, "；": .8, ";": .8, "。": 1.0, ".": 1.0, "！": 1.0, "!": 1.0, "？": 1.0, "?": 1.0,
-         "……": 1.3, "...": 1.3}
+# A guide's pace (2026-12-01: the first voice was too quick; a tenth slower then was a touch too slow): each phrase
+# spoken on its own, its silence trimmed, a twentieth slower, then a pause after it by its punctuation.
+TEMPO = 0.95
+PAUSE = {"，": .45, ",": .45, "；": .6, ";": .6, "。": .8, ".": .8, "！": .8, "!": .8, "？": .8, "?": .8,
+         "……": 1.0, "...": 1.0}
 SPLIT = re.compile(r"(……|\.\.\.|[，。；！？,.;!?])")
 
 
@@ -100,14 +100,14 @@ def phrases(text):
         words = parts[i].strip()
         mark = parts[i + 1] if i + 1 < len(parts) else ""
         if words:
-            out.append((words + mark, PAUSE.get(mark, .6)))
+            out.append((words + mark, PAUSE.get(mark, .45)))
         elif out and mark:
-            out[-1] = (out[-1][0] + mark, max(out[-1][1], PAUSE.get(mark, .6)))
+            out[-1] = (out[-1][0] + mark, max(out[-1][1], PAUSE.get(mark, .45)))
     return out
 
 
 def pcm_of(wav_path):
-    """The phrase as 16 kHz mono PCM, its silences trimmed, a tenth slower."""
+    """The phrase as 16 kHz mono PCM, its silences trimmed, a little slower (TEMPO)."""
     trim = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
     return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav_path, "-af",
                            f"{trim},areverse,{trim},areverse,atempo={TEMPO}", "-ac", "1", "-ar", "16000",
