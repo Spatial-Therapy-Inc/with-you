@@ -9,6 +9,8 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -o "$OUT/render_art" render_art.c ../main/
 "$OUT/render_art" "$OUT"
 cc -std=c11 -O2 -Wall -Wextra -Werror -o "$OUT/render_sound" render_sound.c ../main/synth.c -lm
 "$OUT/render_sound" "$OUT"
+cc -std=c11 -O2 -Wall -Wextra -Wno-unused-function -o "$OUT/render_icon" render_icon.c -lm
+"$OUT/render_icon" "$OUT/icon.ppm"
 python3 -I - "$OUT" <<'PY'
 import glob, os, struct, sys, zlib
 def png(path, w, h, rgb):

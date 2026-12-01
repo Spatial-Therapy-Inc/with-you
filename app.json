@@ -99,7 +99,7 @@
         "data": "voice",
         "why": {
           "zh": "在「TA 的声音」页按住侧键时录下家人、朋友或你自己说的几句话（每句最长 15 秒，最多 5 句），只存在这台 Tikpal Voice 的 TF 卡上，计时的时候放给你听；不上传、不识别。录的会一直留着，直到你在这一页删掉。",
-          "en": "While the side key is held on the \"Their voice\" page, records a few lines (up to 15 seconds each, five at most) from family, friends or you, kept only on this Tikpal Voice's TF card and played to you while a timer runs; never uploaded or transcribed. They stay until you delete them on that page."
+          "en": "While the side key is held on the Their voice page, records short lines (15 s each, five at most), kept only on this Tikpal Voice's TF card and played during timers; never uploaded. Delete them there."
         }
       },
       {

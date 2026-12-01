@@ -225,5 +225,5 @@ void rec_leave(void) {
         yk_audio_rec_stop();
         atomic_store(&R.recording, false);
     }
-    for (int i = 0; i < 30 && atomic_load(&R.busy); i++) vTaskDelay(pdMS_TO_TICKS(10));
+    for (int i = 0; i < 20 && atomic_load(&R.busy); i++) vTaskDelay(pdMS_TO_TICKS(10));  // the whole leave has 400 ms
 }

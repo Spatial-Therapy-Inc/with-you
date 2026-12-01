@@ -147,7 +147,9 @@ static void art_state(void) {
     float p = 1;
     if (s_page == PAGE_HOME) p = s_card < TA_CARD ? PREVIEW[s_card] : 0;
     else if (s_page == PAGE_RUN) p = progress();
-    s_slow.open = p;
+    // The flower: a little open from the start, opening fastest in the first third, nearly full by seven tenths
+    // (linear, it seemed not to open at all for minutes).
+    s_slow.open = s_page == PAGE_RUN ? .2f + .8f * (1 - powf(1 - p, 2.2f)) : p;
     s_slow.breathe = s_page == PAGE_RUN && s_t.run == WY_RUNNING ? 1 + .018f * sinf(t * 6.2831853f / 7) : 1;
     s_slow.rot = s_page == PAGE_HOME ? 0 : t * .012f;
     s_slow.glow = s_page == PAGE_RING ? .8f : 0;
@@ -1119,6 +1121,9 @@ int ui_dev(int argc, char **argv) {
     } else if (!strcmp(a, "battery") && argc > 2) {
         s_batt_sim = atoi(b);
         s_batt_next = 0;
+    } else if (!strcmp(a, "lang") && (!strcmp(b, "zh") || !strcmp(b, "en"))) {
+        s_en = !strcmp(b, "en");  // screenshots in either language (the words built once stay as they were)
+        show();
     } else if (!strcmp(a, "art")) {
         printf("WY_ART kind=%d last=%u max=%u\n", s_kind, (unsigned)A.ms_last, (unsigned)A.ms_max);
         A.ms_max = 0;
@@ -1130,6 +1135,6 @@ int ui_dev(int argc, char **argv) {
     if (!rc) return 0;
 usage:
     printf("usage: wy tap | key | hold | up | swipe left|right | dial <minutes> | seconds <n> | face down|up | lift | "
-           "battery <percent> | art\n");
+           "battery <percent> | art | lang zh|en\n");
     return 1;
 }

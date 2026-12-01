@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-enum { NOTE_PIANO = 0, NOTE_BELL, NOTE_CHIME, NOTE_CHIRP, NOTE_TICK };
+enum { NOTE_PIANO = 0, NOTE_BELL, NOTE_CHIME, NOTE_CHIRP, NOTE_TICK, NOTE_BOWL, NOTE_CRYSTAL };
 
 // A sine table: a few notes at once on the speaker task must cost next to nothing.
 #define SINE_N 1024
@@ -52,6 +52,12 @@ static void add(synth_t *s, int type, float f, float amp, float at_s) {
     case NOTE_CHIME:
         n->len = (uint32_t)(3 * s->rate), n->k[0] = fall(s->rate, 1.4f, .001f), n->k[1] = fall(s->rate, 2.8f, .001f);
         break;
+    case NOTE_BOWL:  // a singing bowl: long, its overtones gone before it
+        n->len = (uint32_t)(7.5f * s->rate), n->k[0] = fall(s->rate, 3.f, .001f), n->k[1] = fall(s->rate, 7.4f, .001f);
+        break;
+    case NOTE_CRYSTAL:  // a crystal bowl: almost a pure tone, a very long tail
+        n->len = (uint32_t)(6.5f * s->rate), n->k[0] = fall(s->rate, 2.f, .001f), n->k[1] = fall(s->rate, 6.4f, .001f);
+        break;
     case NOTE_CHIRP: n->len = (uint32_t)(.11f * s->rate); break;
     default: n->len = (uint32_t)(.03f * s->rate), n->k[0] = fall(s->rate, .025f, .001f); break;
     }
@@ -73,15 +79,13 @@ static const float PENTA[] = {523.25f, 587.33f, 659.25f, 783.99f, 880, 1046.5f, 
 void synth_fx(synth_t *s, fx_kind_t kind, float gain, uint32_t rate, uint32_t seed, int ring) {
     start(s, gain, rate, seed, false);
     switch (kind) {
-    case FX_START:
-        add(s, NOTE_PIANO, 659.25f, .22f, .02f);
-        add(s, NOTE_PIANO, 987.77f, .19f, .27f);
-        break;
-    case FX_LAST: add(s, NOTE_PIANO, 880, .16f, 0); break;
+    case FX_START: add(s, NOTE_BOWL, 523.25f, .42f, .02f); break;  // one strike of a singing bowl
+    case FX_LAST: add(s, NOTE_CRYSTAL, 783.99f, .26f, 0); break;     // a crystal bowl, rising softly
     case FX_TICK: add(s, NOTE_TICK, 2400, .3f, 0); break;
-    case FX_RING_MASK: {
-        const float f[4] = {523.25f, 659.25f, 783.99f, 1046.5f};
-        for (int i = 0; i < 4; i++) add(s, NOTE_PIANO, f[i], .42f, .05f + i * .28f);
+    case FX_RING_MASK: {  // three crystal bowls, one after another: C, E, G
+        const float f[3] = {523.25f, 659.25f, 783.99f};
+        for (int i = 0; i < 3; i++) add(s, NOTE_CRYSTAL, f[i], .3f, i * .7f);
+        add(s, NOTE_BOWL, 1046.5f, .16f, 2.1f);
         break;
     }
     case FX_RING_FOOT: {
@@ -101,9 +105,9 @@ void synth_fx(synth_t *s, fx_kind_t kind, float gain, uint32_t rate, uint32_t se
         break;
     case FX_RING_NAP: {
         const float k = .45f + .15f * (ring > 1 ? ring - 1 : 0);  // 渐强: each ring a little louder
-        const float f[3] = {659.25f, 783.99f, 987.77f};
-        for (int i = 0; i < 3; i++) add(s, NOTE_PIANO, f[i], .3f * k, .05f + i * .35f);
-        for (int i = 0; i < 3; i++) add(s, NOTE_CHIRP, 3000 + rnd01(s) * 900, .18f * k, 1.4f + i * .14f);
+        add(s, NOTE_BOWL, 659.25f, .34f * k, .05f);
+        add(s, NOTE_CRYSTAL, 987.77f, .16f * k, .6f);
+        for (int i = 0; i < 3; i++) add(s, NOTE_CHIRP, 3000 + rnd01(s) * 900, .18f * k, 1.6f + i * .14f);
         break;
     }
     default: break;
@@ -145,6 +149,28 @@ static float partials(synth_note_t *n, float rate_inv, uint32_t age) {
         if (n->ph[0] >= 1) n->ph[0] -= 1;
         if (n->ph[1] >= 1) n->ph[1] -= 1;
         v *= age < 64 ? age / 64.f : 1;
+        break;
+    }
+    case NOTE_BOWL: {
+        // Each partial twice, a breath apart in pitch: the slow 「嗡」 a struck bowl has. Ratios of a real bowl.
+        static const float M[4] = {1, 2.71f, 5.15f}, A[3] = {1, .5f, .22f}, BEAT[3] = {1.1f, 2.3f, 3.1f};
+        for (int p = 0; p < 3; p++) {
+            const float beat = .5f + .5f * sine(fmodf(age * rate_inv * BEAT[p], 1.f));
+            v += A[p] * sine(n->ph[p]) * (p ? n->e[0] : n->e[1]) * (.55f + .45f * beat);
+            n->ph[p] += n->f * M[p] * rate_inv;
+            if (n->ph[p] >= 1) n->ph[p] -= 1;
+        }
+        v *= age < 48 ? age / 48.f : 1;  // the mallet: soft
+        break;
+    }
+    case NOTE_CRYSTAL: {
+        const float beat = .5f + .5f * sine(fmodf(age * rate_inv * .6f, 1.f));
+        v = sine(n->ph[0]) * n->e[1] * (.75f + .25f * beat) + .12f * sine(n->ph[1]) * n->e[0];
+        n->ph[0] += n->f * rate_inv, n->ph[1] += n->f * 2.f * rate_inv;
+        if (n->ph[0] >= 1) n->ph[0] -= 1;
+        if (n->ph[1] >= 1) n->ph[1] -= 1;
+        // A crystal bowl swells as it is rubbed, then rings.
+        v *= age < 2400 ? age / 2400.f : 1;
         break;
     }
     case NOTE_CHIRP: {  // up and back: a small bird

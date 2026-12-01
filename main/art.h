@@ -35,7 +35,7 @@ typedef struct {
 
 /** What the slow layer shows. */
 typedef struct {
-    float open;     // the flower: 0 a bud .. 1 in full bloom
+    float open;     // the flower: 0 a bud .. 1 in full bloom (as it is to look: the caller eases the time)
     float breathe;  // the flower's size, about 1 (± 0.018, seven seconds a breath)
     float rot;      // the flower's slow turn, radians
     float glow;     // the flower's light when the time is up, 0..1

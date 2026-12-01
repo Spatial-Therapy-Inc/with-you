@@ -284,7 +284,7 @@ static void petal(cv_t *c, float cx, float cy, float ang, float len, float wid, 
 }
 
 static void flower(cv_t *c, const art_slow_t *s) {
-    const float open = smooth01(s->open), br = s->breathe > 0 ? s->breathe : 1;
+    const float open = clampf(s->open, 0, 1), br = s->breathe > 0 ? s->breathe : 1;  // the curve is the caller's
     for (int i = 0; i < 6; i++)
         petal(c, ART_C, ART_Y, s->rot + i * TAU / 6, (54 + 98 * open) * br, (32 + 52 * open) * br, .5f);
     for (int i = 0; i < 5; i++)

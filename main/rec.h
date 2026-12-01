@@ -39,5 +39,5 @@ bool rec_playing(void);
 /** Deletes line `line` from the card. */
 void rec_delete(int line);
 
-/** Leaving (yk_app_on_leave): no new work on the card, the work going on waits at most 300 ms. */
+/** Leaving (yk_app_on_leave): no new work on the card, the work going on waits at most 200 ms. */
 void rec_leave(void);

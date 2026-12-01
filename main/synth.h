@@ -1,7 +1,8 @@
 // The sounds of 此刻 that are played rather than recorded, in pure C (test/render_sound.c writes them as WAV on a
-// computer): the flower's piano (pentatonic notes falling now and then over a soft held chord), and the short ones:
-// a start, the last minute, the dial's tick, and each scene's ring (a piano rising, wind chimes, a ceramic bowl, a soft
-// chime with birds). Everything is above 200 Hz: the small speaker plays nothing lower (round-screen spec 10).
+// computer): the flower's piano (pentatonic notes falling now and then over a soft held chord), and the short ones,
+// healing ones: a singing bowl struck at the start, a crystal bowl for the last minute, the dial's tick, and each scene's
+// ring (three crystal bowls, wind chimes, a ceramic bowl, a singing bowl with birds). Everything is above 200 Hz: the
+// small speaker plays nothing lower (round-screen spec 10).
 //
 // One synth_t is one yaykit_speak effect voice: its render callback calls synth_render() on the speaker task. A
 // one-shot ends by itself; the piano bed plays until its gain is set to 0, then fades out and ends.
@@ -16,13 +17,13 @@ extern "C" {
 #endif
 
 typedef enum {
-    FX_START = 0,   // two notes up: it started
-    FX_LAST,        // one soft note: a minute left
+    FX_START = 0,   // a singing bowl, struck once: it started
+    FX_LAST,        // a crystal bowl swelling: a minute left
     FX_TICK,        // the dial's 「嗒」, a scene changing
-    FX_RING_MASK,   // four piano notes rising
+    FX_RING_MASK,   // three crystal bowls, then a small singing bowl
     FX_RING_FOOT,   // wind chimes
     FX_RING_TEA,    // a ceramic bowl, twice
-    FX_RING_NAP,    // a soft chime and birds, louder each time it rings
+    FX_RING_NAP,    // a singing bowl, a crystal bowl and birds, louder each time it rings
     FX_KINDS,
 } fx_kind_t;
 
