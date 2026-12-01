@@ -1,7 +1,7 @@
 // Draws every picture of main/art.c on the computer, the way the round screen will show it (RGB565, dithered), as PPM
 // files in the folder given: test/render.sh turns them into PNG to compare with the prototype. Also says how long each
 // layer took here (not the device's time: measure that with `./kit` on the real thing).
-#define _POSIX_C_SOURCE 199309L  // clock_gettime and CLOCK_MONOTONIC on Linux (GitHub's Check builds this too)
+#define _POSIX_C_SOURCE 200112L  // clock_gettime and CLOCK_MONOTONIC on Linux, snprintf still on macOS (GitHub's Check builds this too)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
