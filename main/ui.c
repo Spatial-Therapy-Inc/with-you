@@ -18,6 +18,7 @@
 #include "rec.h"
 #include "sound.h"
 #include "store.h"
+#include "voice.h"
 #include "yaykit_app.h"
 #include "yaykit_haptic.h"
 #include "yaykit_ui.h"
@@ -545,16 +546,24 @@ static void go_home(void) {
     go(PAGE_HOME);
 }
 
-/** TA's line for a moment, if it was recorded: the bubble shows while it plays. */
+/** TA's line for a moment, if it was recorded: the bubble shows while it plays. Not recorded: the built-in guiding
+ *  voice for that moment, if there is one (main/voice_clips.c). */
 static bool ta_says(wy_moment_t m) {
-    int line = -1;
-    if (m == WY_MOMENT_START) line = REC_START;
-    else if (m == WY_MOMENT_MIDDLE) line = REC_MIDDLE;
-    else if (m == WY_MOMENT_LAST) line = REC_LAST;
-    else if (m == WY_MOMENT_END) line = s_t.scene == WY_NAP && (rec_have() & (1u << REC_WAKE)) ? REC_WAKE : REC_END;
-    if (line < 0 || !rec_play(line)) return false;
-    s_bubble_from = now_ms();
-    return true;
+    int line = -1, at = -1;
+    if (m == WY_MOMENT_START) line = REC_START, at = 0;
+    else if (m == WY_MOMENT_MIDDLE) line = REC_MIDDLE, at = 1;
+    else if (m == WY_MOMENT_LAST) line = REC_LAST, at = 2;
+    else if (m == WY_MOMENT_END) {
+        line = s_t.scene == WY_NAP && (rec_have() & (1u << REC_WAKE)) ? REC_WAKE : REC_END;
+        at = 3;
+    }
+    if (line < 0) return false;
+    if (rec_play(line)) {
+        s_bubble_from = now_ms();
+        return true;
+    }
+    const yk_clip_t *clip = voice_clip(s_t.scene, at, s_en);
+    return clip && yk_speak_clip(clip) == ESP_OK;
 }
 
 static void moment(wy_moment_t m) {
@@ -573,7 +582,8 @@ static void moment(wy_moment_t m) {
         break;
     case WY_MOMENT_MIDDLE: ta_says(m); break;  // halfway: only TA speaks, if TA recorded it
     case WY_MOMENT_LAST:
-        if (!ta_says(m)) sound_fx(FX_LAST, 0);
+        sound_fx(FX_LAST, 0);  // the crystal bowl swells, and the words come over it
+        ta_says(m);
         break;
     case WY_MOMENT_END:
         store_save_week(&s_week);

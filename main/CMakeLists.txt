@@ -1,5 +1,5 @@
 idf_component_register(SRCS "main.c" "wy.c" "ui.c" "art.c" "synth.c" "sound.c" "bed.c" "oggmem.c" "rec.c"
-    "store.c"
+    "store.c" "voice_clips.c"
     INCLUDE_DIRS "."
     REQUIRES yaykit_board lvgl__lvgl yaykit_app yaykit_key yaykit_link yaykit_ui yaykit_voicecode yaykit_motion
              yaykit_haptic yaykit_speak yaykit_audio yaykit_tf

@@ -1,0 +1,20 @@
+{
+  "about": "此刻的默认引导语：TA 没录那一句时放这一句。千问语音合成（tools/make_voice.py），温柔的声音，慢一点。",
+  "voice": "Cherry",
+  "lines": {
+    "mask-start":  {"zh": "闭上眼睛，慢慢吸一口气……让脸上的每一处，都松开。", "en": "Close your eyes, and breathe in slowly... let every part of your face soften."},
+    "mask-middle": {"zh": "呼吸慢一点，再慢一点。这几分钟，只属于你。", "en": "Breathe a little slower, and slower still. These minutes are only yours."},
+    "mask-last":   {"zh": "还有一分钟，慢慢回到这里。", "en": "One more minute. Slowly come back to here."},
+    "mask-end":    {"zh": "好了，轻轻揭下面膜，用掌心按一按。今天也辛苦了。", "en": "All done. Gently peel the mask off, and press it in with your palms. You did well today."},
+    "foot-start":  {"zh": "把脚放进温水里，肩膀放下来，慢慢呼气。", "en": "Let your feet sink into the warm water. Drop your shoulders, and breathe out slowly."},
+    "foot-middle": {"zh": "暖意从脚底慢慢往上走……什么都不用想。", "en": "The warmth climbs slowly from your feet... there is nothing to think about."},
+    "foot-last":   {"zh": "再泡一分钟，好好享受这一点暖。", "en": "One more minute. Enjoy this little bit of warmth."},
+    "foot-end":    {"zh": "泡好了，擦干脚，别着凉。", "en": "All done. Dry your feet, and keep them warm."},
+    "tea-start":   {"zh": "等茶的这几分钟，歇一歇，看看窗外。", "en": "While the tea steeps, take a rest, and look out of the window."},
+    "tea-middle":  {"zh": "深吸一口气，闻一闻茶香。", "en": "Breathe in deeply, and smell the tea."},
+    "tea-last":    {"zh": "茶快好了。", "en": "The tea is almost ready."},
+    "tea-end":     {"zh": "茶好了，趁热，慢慢喝。", "en": "Your tea is ready. Drink it warm, and slowly."},
+    "nap-start":   {"zh": "闭上眼睛，放心睡吧，到点我叫你。", "en": "Close your eyes and rest. I'll wake you when it's time."},
+    "nap-end":     {"zh": "该醒啦……慢慢睁开眼睛，伸个懒腰。", "en": "Time to wake up... open your eyes slowly, and have a good stretch."}
+  }
+}
