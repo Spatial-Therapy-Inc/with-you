@@ -1,10 +1,10 @@
 {
   "slug": "with-you",
   "kind": "extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": {
-    "zh": "with-you",
-    "en": "with-you"
+    "zh": "此刻",
+    "en": "Moment"
   },
   "boards": [
     "tikpal-r1"
@@ -15,29 +15,66 @@
   "capabilities": {},
   "launch": {
     "summary": {
-      "zh": "计数器样板：点屏幕加一，按住侧键清零。",
-      "en": "Counter template: tap the screen to count, hold the side button to reset."
+      "zh": "此刻：敷面膜、泡脚、喝杯茶、午休的时候陪着你。花慢慢开、水慢慢静、茶慢慢浓、天慢慢亮，配着溪水、细雨、风声，到点轻轻提醒；喜欢的人还能录几句话，到时候放给你听。",
+      "en": "Moment keeps you company through a face mask, a foot soak, a cup of tea or a nap: a flower opens, water grows still, tea deepens, the day dawns, with the sound of a stream, rain or wind, and a gentle reminder when it is time. Someone dear can record a few lines to be played to you along the way."
     },
     "examples": {
       "zh": [
-        "打开计数器",
-        "帮我数数"
+        "打开此刻",
+        "我要敷面膜",
+        "敷面膜十五分钟",
+        "我要泡脚",
+        "泡脚二十分钟",
+        "我想喝杯茶歇一会儿",
+        "泡杯茶，三分钟后叫我",
+        "我要午休一会儿",
+        "睡二十分钟叫我",
+        "午休半小时叫我起来"
       ],
       "en": [
-        "Open the counter",
-        "Count for me"
+        "Open Moment",
+        "I'm putting on a face mask",
+        "Face mask for fifteen minutes",
+        "I'm going to soak my feet",
+        "Foot soak for twenty minutes",
+        "I'd like a tea break",
+        "Tell me when my tea is ready in three minutes",
+        "I'm taking a nap",
+        "Wake me up in twenty minutes"
       ]
+    },
+    "params": {
+      "scene": {
+        "type": "string",
+        "description": "用户要做什么：mask 敷面膜，foot 泡脚，tea 喝杯茶歇一会儿（等茶泡好），nap 午休或小睡",
+        "enum": [
+          "mask",
+          "foot",
+          "tea",
+          "nap"
+        ]
+      },
+      "minutes": {
+        "type": "number",
+        "description": "要多少分钟（1 到 120）。用户没说时长就不传，用这个场景自己的时长"
+      }
     }
   },
   "aliases": {
     "zh": [
-      "计数器"
+      "面膜计时",
+      "泡脚计时",
+      "茶歇",
+      "午休闹钟"
     ],
     "en": [
-      "Counter"
+      "Face mask timer",
+      "Tea break",
+      "Nap timer"
     ]
   },
   "scenes": [
+    "relax",
     "tools"
   ],
   "audience": "all",
@@ -46,5 +83,32 @@
   },
   "voiceCode": {
     "number": 272
+  },
+  "permissions": {
+    "device": [
+      "speaker",
+      "microphone",
+      "tf_card",
+      "motion",
+      "vibration"
+    ]
+  },
+  "privacy": {
+    "collects": [
+      {
+        "data": "voice",
+        "why": {
+          "zh": "在「TA 的声音」页按住侧键时录下家人、朋友或你自己说的几句话（每句最长 15 秒，最多 5 句），只存在这台 Tikpal Voice 的 TF 卡上，计时的时候放给你听；不上传、不识别。录的会一直留着，直到你在这一页删掉。",
+          "en": "While the side key is held on the \"Their voice\" page, records a few lines (up to 15 seconds each, five at most) from family, friends or you, kept only on this Tikpal Voice's TF card and played to you while a timer runs; never uploaded or transcribed. They stay until you delete them on that page."
+        }
+      },
+      {
+        "data": "usage",
+        "why": {
+          "zh": "离开时把这次做了什么、多少分钟、这周第几次告诉伙伴，伙伴会念出来",
+          "en": "When you leave, tells your companion what you did, for how many minutes and how many times this week, which it reads out"
+        }
+      }
+    ]
   }
 }

@@ -50,3 +50,6 @@ CONFIG_LWIP_DHCP_RESTORE_LAST_IP=y
 CONFIG_SPIRAM_MEMTEST=n
 # Development commands (yay tap|double|hold|say|launch); turn off for a release.
 CONFIG_YAY_DEV=y
+# The TF card through yaykit_tf (TA's lines in the app's own directory): long names from the heap, FatFs in PSRAM.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_ALLOC_PREFER_EXTRAM=y
