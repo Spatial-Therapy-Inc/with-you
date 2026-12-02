@@ -1,6 +1,6 @@
 {
   "slug": "with-you",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "entry": "index.html",
   "name": {
     "en": "Moment",
@@ -12,5 +12,5 @@
     "records"
   ],
   "capabilityLevel": 2,
-  "minFirmware": "with-you@0.2.2"
+  "minFirmware": null
 }

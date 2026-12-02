@@ -195,7 +195,6 @@
     "capabilities": [
       "records"
     ],
-    "capabilityLevel": 2,
-    "minFirmware": "0.2.2"
+    "capabilityLevel": 2
   }
 }
