@@ -23,6 +23,7 @@
 #include "yaykit_haptic.h"
 #include "yaykit_ui.h"
 #include "yk_apps.h"
+#include "yk_buddy.h"
 #include "yk_hint.h"
 
 #define TICK_MS 50
@@ -76,6 +77,7 @@ static lv_obj_t *s_screen, *s_img, *s_arc, *s_head, *s_line1, *s_line2, *s_hint,
 static lv_obj_t *s_dots[WY_SCENES + 1], *s_week_dot[7], *s_today, *s_ticks[30], *s_bars[4];
 static yk_rim_t *s_rim;
 static yk_yay_t *s_yay;
+static yk_buddy_pack_t s_buddy;  // the user's buddy's pack, kept for the run: the Yay copies its figure, not its bytes
 
 typedef struct {
     bool active;
@@ -934,6 +936,19 @@ static lv_obj_t *label(lv_obj_t *parent) {
     return l;
 }
 
+/** The user's own buddy on the done page. A Yay on YK_YAY_TRANSPARENT never reads a pack by itself (yk_yay.h: there
+ *  yk_yay_buddy stays Pip), but it takes a figure (yk_yay_figure: Yay 0.3's photo face). So the pack of the buddy the user
+ *  chose (Mote, Dial, Bloom, or the one made from a photo) is read here, once, at the start (yk_buddy_load is not for the
+ *  LVGL task) and kept for the run. Pip, a pack not in the buddy slots, or no memory for it: the built-in Pip stays. */
+static void hang_buddy(void) {
+    const int buddy = board_pref_buddy();
+    if (buddy == BOARD_BUDDY_YAY || buddy == BOARD_BUDDY_WOW || buddy == BOARD_BUDDY_AHA) return;  // Pip: no pack
+    const bool read = yk_buddy_load(buddy, &s_buddy);
+    const bool hung = read && yk_yay_figure(s_yay, &s_buddy.figure);
+    if (read && !hung) yk_buddy_pack_free(&s_buddy);
+    printf("WY_BUDDY pref=%d read=%d hung=%d why=%s\n", buddy, (int)read, (int)hung, read ? "-" : s_buddy.why ? s_buddy.why : "?");
+}
+
 static void build(void) {
     s_screen = lv_obj_create(NULL);
     lv_obj_set_scrollable(s_screen, false);
@@ -982,6 +997,7 @@ static void build(void) {
     // The buddy comes at the end only (spec 7: it does not take the picture's place).
     s_yay = yk_yay_create(s_screen, YK_YAY_CORNER, ART_C, ART_Y, YK_YAY_TRANSPARENT);
     lv_obj_set_clickable(yk_yay_obj(s_yay), false);
+    hang_buddy();
     yk_yay_pose(s_yay, YK_YAY_DONE, 0);
 
     s_line1 = label(s_screen), s_line2 = label(s_screen), s_hint = label(s_screen);
