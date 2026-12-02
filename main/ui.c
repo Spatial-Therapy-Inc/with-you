@@ -569,6 +569,15 @@ static bool ta_says(wy_moment_t m) {
     return said;
 }
 
+/** One run for the platform's records (动态, and 「我的此刻」 in the mini app): into yaykit_app's outbox, which Tikpal
+ *  delivers when it is online. Under a minute is not kept. */
+static void keep(int32_t kept_s, bool completed) {
+    char data[96];
+    if (!wy_record_json(s_t.scene, s_t.duration_s, kept_s, completed, data, sizeof(data))) return;
+    const esp_err_t err = yk_app_record("withyou.session", data);
+    printf("WY_RECORD %s err=%d\n", data, (int)err);
+}
+
 static void moment(wy_moment_t m) {
     switch (m) {
     case WY_MOMENT_START:
@@ -590,6 +599,7 @@ static void moment(wy_moment_t m) {
         break;
     case WY_MOMENT_END:
         store_save_week(&s_week);
+        keep(s_t.duration_s, true);
         // fall through
     case WY_MOMENT_RING: {
         if (!s_down) wake_screen();  // face down: it stays dark, the sound half as loud (spec 6)
@@ -625,6 +635,7 @@ static void start(wy_scene_t scene, int minutes) {
     s_prefs.scene = (uint8_t)scene;
     store_save_prefs(&s_prefs);
     s_card = scene;
+    keep(wy_kept(&s_t, now_s()), false);  // a new run (Tikpal asked for one) drops the one going on
     moment(wy_start(&s_t, scene, minutes, now_s(), clock_ok()));
 }
 
@@ -810,6 +821,7 @@ static void key_tap(void) {
             beds();
             changed();
         } else {
+            keep(wy_kept(&s_t, now_s()), false);
             wy_cancel(&s_t, &s_prefs);
             go_home();
         }
@@ -1031,6 +1043,7 @@ bool ui_start(const ui_config_t *cfg) {
     const bool saved = store_load(&s_prefs, &s_week, &s_t);
     if (saved && wy_resume_saved(&s_t, &s_prefs, now_s(), clock_ok(), &s_week)) {
         store_save_week(&s_week);  // it ended while the app was away: done, counted, no ringing for nobody
+        keep(s_t.duration_s, true);
         s_done_quiet = true;
         printf("WY_AWAY done scene=%s\n", wy_scene_key(s_t.scene));
     }

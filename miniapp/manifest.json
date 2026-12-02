@@ -1,0 +1,16 @@
+{
+  "slug": "with-you",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "name": {
+    "en": "Moment",
+    "zh-Hans": "此刻",
+    "ja": "ひととき",
+    "es-419": "Momento"
+  },
+  "capabilities": [
+    "records"
+  ],
+  "capabilityLevel": 2,
+  "minFirmware": "with-you@0.2.2"
+}

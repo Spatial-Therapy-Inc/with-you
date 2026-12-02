@@ -176,6 +176,12 @@ void wy_done_line(wy_scene_t scene, int minutes, bool english, char *out, size_t
 void wy_result_sentence(const wy_t *t, bool english, char *out, size_t size);
 /** Whole minutes finished this visit. */
 int wy_visit_minutes(const wy_t *t);
+/** Seconds a running or paused run has kept so far (what wy_cancel is about to drop); 0 for the others. */
+int32_t wy_kept(const wy_t *t, int64_t now_s);
+/** The record of one run for the platform (yk_app_record "withyou.session", app.json's records): the scene, the
+ *  minutes kept, the minutes it was set to, whether it ran to the end, as JSON in `out`. False (and `out` empty) when
+ *  there is nothing worth keeping: stopped within its first minute, or `out` too small. */
+bool wy_record_json(wy_scene_t scene, int32_t planned_s, int32_t kept_s, bool completed, char *out, size_t size);
 
 /** Low battery (round-screen spec 9): told once at 15 % and once at 10 % of a discharge; plugged in, it starts over.
  *  `told` keeps what was said (start at 0). Returns the level to tell now, 15 or 10, else 0. */

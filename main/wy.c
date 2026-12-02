@@ -440,6 +440,24 @@ void wy_done_line(wy_scene_t scene, int minutes, bool english, char *out, size_t
 
 int wy_visit_minutes(const wy_t *t) { return (int)(t->visit_s / 60); }
 
+int32_t wy_kept(const wy_t *t, int64_t now_s) {
+    if (t->run != WY_RUNNING && t->run != WY_PAUSED) return 0;
+    return t->duration_s - wy_left(t, now_s);
+}
+
+bool wy_record_json(wy_scene_t scene, int32_t planned_s, int32_t kept_s, bool completed, char *out, size_t size) {
+    if (!size) return false;
+    out[0] = 0;
+    if (completed || kept_s > planned_s) kept_s = planned_s;
+    if (planned_s <= 0 || kept_s < 60) return false;
+    const int n = snprintf(out, size, "{\"scene\":\"%s\",\"minutes\":%d,\"planned\":%d,\"completed\":%s}",
+                           wy_scene_key(scene), (int)((kept_s + 30) / 60), (int)((planned_s + 30) / 60),
+                           completed ? "true" : "false");
+    if (n > 0 && (size_t)n < size) return true;
+    out[0] = 0;
+    return false;
+}
+
 void wy_result_sentence(const wy_t *t, bool english, char *out, size_t size) {
     if (!size) return;
     out[0] = 0;

@@ -1,7 +1,7 @@
 {
   "slug": "with-you",
   "kind": "extension",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "name": {
     "zh": "此刻",
     "en": "Moment"
@@ -12,7 +12,13 @@
   "layout": "yaykit-v1",
   "minYay": "0.3.1",
   "apiLevel": 7,
-  "capabilities": {},
+  "capabilities": {
+    "records": {
+      "kinds": [
+        "withyou.session"
+      ]
+    }
+  },
   "launch": {
     "summary": {
       "zh": "此刻：敷面膜、泡脚、喝杯茶、午休的时候陪着你。花慢慢开、水慢慢静、茶慢慢浓、天慢慢亮，配着溪水、细雨、风声，到点轻轻提醒；喜欢的人还能录几句话，到时候放给你听。",
@@ -105,10 +111,91 @@
       {
         "data": "usage",
         "why": {
-          "zh": "离开时把这次做了什么、多少分钟、这周第几次告诉伙伴，伙伴会念出来",
-          "en": "When you leave, tells your companion what you did, for how many minutes and how many times this week, which it reads out"
+          "zh": "每做完一次记下哪个场景、几分钟、做完没有（你答应了才记），在「动态」和小程序「我的此刻」里给你看；离开时伙伴念一句这次做了什么",
+          "en": "Each time, keeps which scene, how many minutes and whether it finished (only once you agree), shown in Feed and in the My Moments mini app; your companion says what you did"
         }
       }
     ]
+  },
+  "records": {
+    "ask": {
+      "zh": "敷面膜、泡脚、喝茶、午休，要我帮你记下来吗？只记哪天、哪个场景、几分钟、做完没有，不录音，也不记 TA 的话；每周一在「动态」里整理一次，小程序「我的此刻」里也能看。要的话回我一声。",
+      "en": "Shall I keep your face masks, foot soaks, tea breaks and naps? Only the day, the scene, the minutes and whether it finished; no recordings, nothing of their voice. Summed up in Feed every Monday, and in the My Moments mini app. Just reply if you'd like that."
+    },
+    "kinds": [
+      {
+        "kind": "withyou.session",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "scene": {
+              "type": "string",
+              "enum": [
+                "mask",
+                "foot",
+                "tea",
+                "nap"
+              ],
+              "description": "mask 敷面膜, foot 泡脚, tea 茶歇, nap 午休"
+            },
+            "minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60,
+              "description": "minutes kept"
+            },
+            "planned": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60,
+              "description": "minutes it was set to"
+            },
+            "completed": {
+              "type": "boolean",
+              "description": "ran to the end"
+            }
+          },
+          "required": [
+            "scene",
+            "minutes",
+            "planned",
+            "completed"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "type": "streak",
+        "days": 7
+      },
+      {
+        "type": "total",
+        "kind": "withyou.session",
+        "field": "minutes",
+        "reach": 1000
+      },
+      {
+        "type": "first",
+        "kind": "withyou.session",
+        "by": "scene"
+      }
+    ],
+    "feed": {
+      "cadence": "weekly",
+      "feedDays": 60
+    },
+    "pages": {
+      "template": "withyou@1"
+    }
+  },
+  "miniapp": {
+    "entry": "index.html",
+    "capabilities": [
+      "records"
+    ],
+    "capabilityLevel": 2,
+    "minFirmware": "0.2.2"
   }
 }

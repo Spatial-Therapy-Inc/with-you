@@ -373,7 +373,28 @@ static void test_dial(void) {
     CHECK(wy_moved(100, 100, 111, 100));
 }
 
+static void test_record(void) {
+    char j[96];
+    CHECK(wy_record_json(WY_MASK, 900, 0, true, j, sizeof(j)));
+    CHECK(!strcmp(j, "{\"scene\":\"mask\",\"minutes\":15,\"planned\":15,\"completed\":true}"));
+    CHECK(wy_record_json(WY_FOOT, 1200, 500, false, j, sizeof(j)));
+    CHECK(!strcmp(j, "{\"scene\":\"foot\",\"minutes\":8,\"planned\":20,\"completed\":false}"));
+    CHECK(wy_record_json(WY_NAP, 1200, 5000, false, j, sizeof(j)) && strstr(j, "\"minutes\":20,"));
+    CHECK(!wy_record_json(WY_TEA, 180, 59, false, j, sizeof(j)) && !j[0]);  // stopped in its first minute
+    CHECK(!wy_record_json(WY_NAP, 1200, 900, false, j, 10) && !j[0]);       // too small
+    wy_prefs_t p;
+    wy_prefs_default(&p);
+    wy_t t;
+    wy_init(&t, &p, WY_MASK);
+    CHECK(wy_kept(&t, 1000) == 0);
+    wy_start(&t, WY_MASK, 15, 1000, true);
+    CHECK(wy_kept(&t, 1125) == 125);
+    wy_pause(&t, 1125);
+    CHECK(wy_kept(&t, 9000) == 125);
+}
+
 int main(void) {
+    test_record();
     test_ranges();
     test_prefs();
     test_run();
