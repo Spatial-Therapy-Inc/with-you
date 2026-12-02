@@ -9,6 +9,7 @@ The key is read from the environment only: never printed, never written anywhere
 (with libopus) makes them mono 16 kHz Opus at 12 kbit/s, and the Ogg pages are taken apart into yaykit_speak's clip
 format (YK_CLIP_OPUS: each packet after its 2-byte little-endian length).
 """
+import hashlib
 import json
 import re
 import wave
@@ -87,7 +88,10 @@ def ogg_packets(data):
 
 # A guide's pace (2026-12-01: the first voice was too quick; a tenth slower then was a touch too slow): each phrase
 # spoken on its own, its silence trimmed, a twentieth slower, then a pause after it by its punctuation.
-TEMPO = 0.95
+TEMPO = {"zh": 0.95, "en": 1.05}  # English is longer already, and the voice pauses a lot in it: a little faster
+# English only: the voice leaves long gaps between its words; any longer than 0.3 s is cut to 0.2 s.
+SQUEEZE = {"zh": "", "en": "silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-42dB:stop_silence=0.2,"}
+PAUSE_SCALE = {"zh": 1.0, "en": 0.8}
 PAUSE = {"，": .45, ",": .45, "；": .6, ";": .6, "。": .8, ".": .8, "！": .8, "!": .8, "？": .8, "?": .8,
          "……": 1.0, "...": 1.0}
 SPLIT = re.compile(r"(……|\.\.\.|[，。；！？,.;!?])")
@@ -106,11 +110,11 @@ def phrases(text):
     return out
 
 
-def pcm_of(wav_path):
+def pcm_of(wav_path, lang):
     """The phrase as 16 kHz mono PCM, its silences trimmed, a little slower (TEMPO)."""
     trim = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04"
     return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav_path, "-af",
-                           f"{trim},areverse,{trim},areverse,atempo={TEMPO}", "-ac", "1", "-ar", "16000",
+                           f"{trim},areverse,{trim},areverse,{SQUEEZE[lang]}atempo={TEMPO[lang]}", "-ac", "1", "-ar", "16000",
                            "-f", "s16le", "-"], check=True, capture_output=True).stdout
 
 
@@ -119,12 +123,16 @@ def line_wav(name, lang, text, voice, key):
     pcm = b"\0\0" * int(.25 * 16000)
     parts = phrases(text)
     for i, (phrase, pause) in enumerate(parts):
-        wav = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}.wav")
+        tag = hashlib.sha1(phrase.encode()).hexdigest()[:8]  # a phrase changed is spoken again
+        wav = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}-{tag}.wav")
+        legacy = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}.wav")
+        if lang == "zh" and os.path.exists(legacy):  # the Chinese takes already heard and kept (their text unchanged)
+            wav = legacy
         if not os.path.exists(wav) or open(wav, "rb").read(4) != b"RIFF":
             open(wav, "wb").write(speak_retry(phrase, voice, lang, key))
-        pcm += pcm_of(wav)
+        pcm += pcm_of(wav, lang)
         if i + 1 < len(parts):
-            pcm += b"\0\0" * int(pause * 16000)
+            pcm += b"\0\0" * int(pause * PAUSE_SCALE[lang] * 16000)
     pcm += b"\0\0" * int(.3 * 16000)
     out = os.path.join(WORK, f"{name}-{lang}.wav")
     with wave.open(out, "wb") as w:
