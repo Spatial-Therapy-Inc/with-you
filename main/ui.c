@@ -305,8 +305,14 @@ static void input(void) {
     }
 }
 
+/** The screen goes dark only with the microphone closed (review F-02: no recording with the screen out). Turning the
+ *  device face down while the side key is held on TA's page ends the line there, what was said so far is kept. */
 static void sleep_screen(void) {
     if (s_asleep) return;
+    if (rec_recording()) {
+        rec_stop();
+        printf("WY_REC stopped: the screen goes out\n");
+    }
     board_display_sleep();
     s_asleep = true;
     printf("WY_SCREEN off page=%s\n", page_key());
