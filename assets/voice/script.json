@@ -1,62 +1,62 @@
 {
-  "about": "此刻的默认引导语：TA 没录那一句时放这一句。千问语音合成（tools/make_voice.py），小婉（Seren）的声音，一段一段合成，段间停顿，放慢一成：像冥想引导老师。",
+  "about": "此刻的默认提示语：TA 没录那一句时放这一句。千问语音合成（tools/make_voice.py），小婉（Seren）的声音。像身边的人随口一句：短、口语、带「啦」，正常说话的节奏，不是冥想引导。",
   "voice": "Seren",
   "lines": {
     "mask-start": {
-      "zh": "闭上眼睛，慢慢吸一口气……让脸上的每一处，都松开。",
-      "en": "Close your eyes. Breathe in slowly... and let your face soften."
+      "zh": "今天辛苦啦，闭会儿眼。",
+      "en": "Long day. Close your eyes."
     },
     "mask-middle": {
-      "zh": "呼吸慢一点，再慢一点。这几分钟，只属于你。",
-      "en": "Breathe slower, and slower still. These minutes are yours."
+      "zh": "别想事儿了，就这么躺着。",
+      "en": "Don't think. Just lie here."
     },
     "mask-last": {
-      "zh": "还有一分钟，慢慢回到这里。",
-      "en": "One more minute. Slowly come back to here."
+      "zh": "再一分钟，就好啦。",
+      "en": "One more minute."
     },
     "mask-end": {
-      "zh": "好了，轻轻揭下面膜，用掌心按一按。今天也辛苦了。",
-      "en": "All done. Peel off the mask gently. You did well today."
+      "zh": "面膜该揭啦，早点睡。",
+      "en": "Time to peel it off. Sleep early."
     },
     "foot-start": {
-      "zh": "把脚放进温水里，肩膀放下来，慢慢呼气。",
-      "en": "Feet in the warm water. Let your shoulders drop, and breathe out."
+      "zh": "水温正好，泡会儿吧。",
+      "en": "The water's just right. Soak a while."
     },
     "foot-middle": {
-      "zh": "暖意从脚底慢慢往上走……什么都不用想。",
-      "en": "Feel the warmth rise from your feet... nothing to think about."
+      "zh": "脚暖了，人也松了。",
+      "en": "Warm feet, easy mind."
     },
     "foot-last": {
-      "zh": "再泡一分钟，好好享受这一点暖。",
-      "en": "One more minute. Enjoy the warmth."
+      "zh": "再泡一分钟，就好。",
+      "en": "One more minute."
     },
     "foot-end": {
-      "zh": "泡好了，擦干脚，别着凉。",
-      "en": "All done. Dry your feet, and keep them warm."
+      "zh": "泡好啦，擦干，别着凉。",
+      "en": "All done. Dry off, stay warm."
     },
     "tea-start": {
-      "zh": "等茶的这几分钟，歇一歇，看看窗外。",
-      "en": "While the tea steeps, rest a while."
+      "zh": "茶在泡，你歇会儿。",
+      "en": "Tea's steeping. Take a break."
     },
     "tea-middle": {
-      "zh": "深吸一口气，闻一闻茶香。",
-      "en": "Breathe in deeply, and smell the tea."
+      "zh": "闻到茶香了吗？",
+      "en": "Can you smell the tea?"
     },
     "tea-last": {
-      "zh": "茶快好了。",
-      "en": "The tea is almost ready."
+      "zh": "茶快好啦。",
+      "en": "Tea's almost ready."
     },
     "tea-end": {
-      "zh": "茶好了，趁热，慢慢喝。",
-      "en": "Your tea is ready. Sip it while it's warm."
+      "zh": "茶好啦，趁热喝。",
+      "en": "Tea's ready. Drink it warm."
     },
     "nap-start": {
-      "zh": "闭上眼睛，放心睡吧，到点我叫你。",
-      "en": "Close your eyes. I'll wake you when it's time."
+      "zh": "睡吧，到点我叫你。",
+      "en": "Sleep. I'll wake you."
     },
     "nap-end": {
-      "zh": "该醒啦……慢慢睁开眼睛，伸个懒腰。",
-      "en": "Time to wake up... open your eyes, and stretch."
+      "zh": "醒醒啦，起来伸个懒腰。",
+      "en": "Wake up, sleepyhead. Stretch."
     }
   }
 }

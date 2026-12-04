@@ -86,12 +86,12 @@ def ogg_packets(data):
     return packets[2:]
 
 
-# A guide's pace (2026-12-01: the first voice was too quick; a tenth slower then was a touch too slow): each phrase
-# spoken on its own, its silence trimmed, a twentieth slower, then a pause after it by its punctuation.
-TEMPO = {"zh": 0.95, "en": 1.05}  # English is longer already, and the voice pauses a lot in it: a little faster
+# Someone close saying a word in passing (2026-12-03, after the meditation guide's pace of 12-01): each phrase spoken on
+# its own, its silence trimmed, at the voice's own speed, then a short pause after it by its punctuation.
+TEMPO = {"zh": 1.0, "en": 1.05}  # English is longer already, and the voice pauses a lot in it: a little faster
 # English only: the voice leaves long gaps between its words; any longer than 0.3 s is cut to 0.2 s.
 SQUEEZE = {"zh": "", "en": "silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-42dB:stop_silence=0.2,"}
-PAUSE_SCALE = {"zh": 1.0, "en": 0.8}
+PAUSE_SCALE = {"zh": 0.6, "en": 0.6}
 PAUSE = {"，": .45, ",": .45, "；": .6, ";": .6, "。": .8, ".": .8, "！": .8, "!": .8, "？": .8, "?": .8,
          "……": 1.0, "...": 1.0}
 SPLIT = re.compile(r"(……|\.\.\.|[，。；！？,.;!?])")
@@ -125,9 +125,6 @@ def line_wav(name, lang, text, voice, key):
     for i, (phrase, pause) in enumerate(parts):
         tag = hashlib.sha1(phrase.encode()).hexdigest()[:8]  # a phrase changed is spoken again
         wav = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}-{tag}.wav")
-        legacy = os.path.join(WORK, f"{name}-{lang}-{voice}-{i}.wav")
-        if lang == "zh" and os.path.exists(legacy):  # the Chinese takes already heard and kept (their text unchanged)
-            wav = legacy
         if not os.path.exists(wav) or open(wav, "rb").read(4) != b"RIFF":
             open(wav, "wb").write(speak_retry(phrase, voice, lang, key))
         pcm += pcm_of(wav, lang)
