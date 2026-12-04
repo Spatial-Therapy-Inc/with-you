@@ -1,6 +1,6 @@
 # 此刻（with-you）
 
-敷面膜、泡脚、喝杯茶、午睡，把这几分钟留给自己。Tikpal Voice 的扩展应用，用 Tikpal 开发包 1.15 做的，应用编号 272。
+敷面膜、泡脚、喝杯茶、午睡，把这几分钟留给自己。Tikpal Voice 的扩展应用，用 Tikpal 开发包 1.13 做的，应用编号 272。
 
 ## 四个场景
 
@@ -63,3 +63,4 @@ npm run build            # 打包并照合同检查：dist/ 和 with-you-<版本
 
 开发命令（开发版）：`wy tap | key | hold | up | swipe left|right | dial <分钟> | seconds <n> | face down|up | lift | battery <百分比> | art`，`yk cmd withyou.status`。
 
+开发包 1.13 少了 `devkit/firmware/tools/batt_log.py`，`./kit info`、`logs`、`snap`、`heap` 会直接退出；开发包不能改，本机放一个只有 `parse()` 的替身模块、用 `PYTHONPATH` 指过去就能用。
