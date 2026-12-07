@@ -370,11 +370,17 @@ static lv_opa_t opa_of(float a) { return (lv_opa_t)(a <= 0 ? 0 : a >= 1 ? 255 : 
 
 static bool bubble_on(void) { return s_bubble_from && rec_playing(); }
 
+/** The time's line round the edge. Its object is as big as the screen: restyling it redraws nearly everything, even to
+ *  the same value, so the opacity is written only when it changes. */
 static void show_arc(float frac, bool on, lv_opa_t opa) {
+    static int shown_opa = -1;
     lv_obj_set_hidden(s_arc, !on);
     lv_obj_set_hidden(s_head, !on || frac <= .001f);
     if (!on) return;
-    lv_obj_set_style_arc_opa(s_arc, opa, LV_PART_INDICATOR);
+    if (opa != shown_opa) {
+        lv_obj_set_style_arc_opa(s_arc, opa, LV_PART_INDICATOR);
+        shown_opa = opa;
+    }
     lv_arc_set_value(s_arc, (int)(frac * 1000));
     const float a = (frac * 360 - 90) * 3.14159265f / 180;
     lv_obj_set_pos(s_head, ART_C + (int)lroundf(cosf(a) * ARC_R) - 4, ART_C + (int)lroundf(sinf(a) * ARC_R) - 4);
@@ -418,6 +424,10 @@ static void show_week(bool on) {
 /** All the words and objects of the page as it is now. */
 static void show(void) {
     const int64_t ms = now_ms();
+    // What the tick compares with, on every page: noted on the run page only, the ringing page (0 left) never matched it
+    // and was drawn again every tick, the whole screen each time, until the screen's task starved the idle task (the
+    // watchdog on a nap's ringing page, review 12-04).
+    s_shown_left = wy_left(&s_t, now_s());
     const bool home = s_page == PAGE_HOME, ta_card = home && s_card == TA_CARD;
     const wy_scene_t sc = home ? (wy_scene_t)(s_card < TA_CARD ? s_card : 0) : s_t.scene;
     char buf[64], buf2[64];
@@ -468,7 +478,6 @@ static void show(void) {
         words(s_line2, buf, YK_SIZE_SUBTITLE, YK_INK, opa_of(a), LINE2_Y, 0);
         const char *hint = note ? s_note : ms < s_tip_until && sc != WY_NAP ? (s_en ? "Tap for just the picture" : "点一下只看画面") : "";
         words(s_hint, hint, YK_SIZE_STATUS, note ? s_note_color : YK_CREAM, note ? 255 : opa_of(.5f * a), HINT_Y, 0);
-        s_shown_left = left;
         break;
     }
     case PAGE_RING:
